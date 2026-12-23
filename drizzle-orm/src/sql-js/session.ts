@@ -44,8 +44,9 @@ export class SQLJsSession<
 		fields: SelectedFieldsOrdered | undefined,
 		executeMethod: SQLiteExecuteMethod,
 		isResponseInArrayMode: boolean,
+		customResultMapper?: (rows: unknown[][], mapColumnValue?: (value: unknown) => unknown) => unknown,
 	): PreparedQuery<T> {
-		return new PreparedQuery(this.client, query, this.logger, fields, executeMethod, isResponseInArrayMode);
+		return new PreparedQuery(this.client, query, this.logger, fields, executeMethod, isResponseInArrayMode, customResultMapper);
 	}
 
 	override transaction<T>(
@@ -161,7 +162,7 @@ export class PreparedQuery<T extends PreparedQueryConfig = PreparedQueryConfig> 
 
 		stmt.free();
 
-		if (!row || (row.length === 0 && fields!.length > 0)) {
+		if (!row || (row.length === 0 && (!fields || fields.length > 0))) {
 			return undefined;
 		}
 
